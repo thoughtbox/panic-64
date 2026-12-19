@@ -22,7 +22,11 @@ endif
 #
 # Input files
 ASM_SOURCES := $(wildcard *.asm)
+ifneq ($(filter c64 run-c64 debug-c64 test replay video clean,$(MAKECMDGOALS)),)
+GFX_OBJECTS :=
+else
 GFX_OBJECTS := $(shell $(PNG2BBC) -l gfxscript)
+endif
 RES_OBJECTS := $(wildcard RES/*)
 
 #
@@ -46,11 +50,11 @@ $(GFX_OBJECTS): gfxscript
 run : 
 	$(BEEBEM) $(PANIC_SSD)
 
+CLEAN_FILES := $(wildcard $(PANIC_SSD) sound.ssd BBCTLE1.PAK BBCTLE2.PAK build/c64/panic.prg build/c64/panic.d64)
 clean:
-	$(RM) $(PANIC_SSD)
-	$(RM) sound.ssd
-	$(RM) *.BIN
-	$(RM) *.PAK
+ifneq ($(strip $(CLEAN_FILES)),)
+	$(RM) $(CLEAN_FILES)
+endif
 
 sound: sound.ssd
 
@@ -60,3 +64,25 @@ sound.ssd: soundtest.asm
 tags:
 	$(ETAGS) --regex="/[ \t]*\.\([^: \t]+\)/\1/i" $(ASM_SOURCES)
 
+
+.PHONY: bbc c64 test run-c64 debug-c64 replay video
+bbc: all
+
+c64:
+	python3 tools/build.py
+
+run-c64: c64
+	x64sc -pal -autostart build/c64/panic.prg
+
+debug-c64: c64
+	x64sc -pal -moncommands build/c64/panic.vs -autostart build/c64/panic.prg
+
+test: c64
+	python3 tests/check.py
+	python3 tests/graphics.py
+
+video: c64
+	python3 tests/record.py
+
+replay: c64
+	python3 tests/replay.py

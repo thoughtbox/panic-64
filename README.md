@@ -23,3 +23,10 @@ Edit the `makefile` to point at the tools detailed above and running `make` shou
 Many thanks to Roger Coe and Chris Hogg for the artwork.
 
 Also Dave Moore and Pete Edwards for their tireless enthusiasm.
+
+# Commodore 64 conversion
+
+Original BBC Micro game by Dave Footitt
+Commodore 64 conversion by Tor 'Looks Legit' Houghton
+
+Run `make c64` with Python 3.10+ and Pillow installed. See the [C64 build, controls and verification notes](c64/README.md) for the PRG, D64 and gameplay video.
