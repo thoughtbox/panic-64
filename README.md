@@ -2,13 +2,14 @@
 
 **Original BBC Micro game by Dave Footitt** (2013)<br>
 **Original artwork by Roger Coe and Chris Hogg**<br>
-**Commodore 64 conversion by Tor 'Looks Legit' Houghton**
+**Commodore 64 conversion by Tor 'Looks Legit' Houghton**<br>
+The C64 conversion was made using GPT-6.3 Astra (High).
 
 Antarctica, 1931. You wake at Base Camp to find your companions missing. A scrap of paper in the tent shows four stars. Follow their trail across the ice, find the grappling rope and descend into the caves.
 
-[![Animated gameplay showing the explorer walking past the tent at Base Camp under falling snow](docs/gameplay.gif)](docs/gameplay.mp4)
+[![Animated gameplay showing the explorer walking past the tent at Base Camp under falling snow](docs/gameplay.gif)](docs/gameplay.mp4?raw=true)
 
-[Watch the opening route](docs/gameplay.mp4) (49 seconds, silent) · [Compare the first C64 graphics with the revised palette](docs/comparison.png)
+[Download the opening route (MP4)](docs/gameplay.mp4?raw=true) (49 seconds, silent) · [Compare the first C64 graphics with the revised palette](docs/comparison.png)
 
 The clip follows the explorer from Base Camp to the first rope pickup and the cave entrance. The PAL test harness reconstructs the picture from the running program’s bitmap, colour and sprite memory. The game has SID sound effects, which the recording omits.
 
