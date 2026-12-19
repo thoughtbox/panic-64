@@ -1,32 +1,62 @@
-# Mountain Panic
+# Mountain Panic for Commodore 64
 
-In 2013 I finally completed a small game I had been working on for the BBC Micro.  It was very much a labour of love but with time at such a premium it became a real struggle to finish.  
+**Original BBC Micro game by Dave Footitt** (2013)<br>
+**Original artwork by Roger Coe and Chris Hogg**<br>
+**Commodore 64 conversion by Tor 'Looks Legit' Houghton**
 
-The code isn't particularly neat and certainly isn't an example of how to write 6502! However, it is (as far as I know) bug free and did get released on a physical disk in a nice box with cover art.
+Antarctica, 1931. You wake at Base Camp to find your companions missing. A scrap of paper in the tent shows four stars. Follow their trail across the ice, find the grappling rope and descend into the caves.
 
-A few years have passed and I thought it would be a good idea to preserve the source code for the game.  So after a bit of tidying up of the build system, here it is!
+[![Animated gameplay showing the explorer walking past the tent at Base Camp under falling snow](docs/gameplay.gif)](docs/gameplay.mp4)
 
-# Tools required
+[Watch the opening route](docs/gameplay.mp4) (49 seconds, silent) · [Compare the first C64 graphics with the revised palette](docs/comparison.png)
 
-To build the game you'll need these tools, all of which just require a C/C++ compiler and should compile for any OS:
+The clip follows the explorer from Base Camp to the first rope pickup and the cave entrance. The PAL test harness reconstructs the picture from the running program’s bitmap, colour and sprite memory. The game has SID sound effects, which the recording omits.
 
-* [beebasm](https://github.com/stardot/beebasm)
-* [png2bbc](https://github.com/dave-f/png2bbc)
-* [pucrunch](https://github.com/dave-f/pucrunch)
+## What changed for the C64
 
-# Building
+The conversion builds on Dave Footitt’s original 6502 code. It reads the room layouts directly from [leveldata.asm](leveldata.asm) and reuses the routines for movement, rope climbing, enemies, inventory, the gem puzzle and the Shoggoth encounter. The original BBC assembly and [artwork](RES/) remain in the repository.
 
-Edit the `makefile` to point at the tools detailed above and running `make` should build `panic.ssd` which can then be loaded into a BBC Micro emulator. 
+- **Graphics.** The VIC-II version uses all 16 colours across the title and rooms. Blue and cyan shade the ice, amber picks out the tent, and the caves, catacombs and abyss each have their own stone colours. Layered hardware sprites add detail to the explorer’s goggles and gloves.
+- **Display.** The full 128 × 192 logical playfield fits beside a new panel for energy, the selected item, Elder Signs and room number. The bottom line displays locations and pickup messages.
+- **Sound and controls.** Three SID voices play cues from the original game. The C64 version supports six configurable keys and a joystick in port 2.
 
-# Thanks
+## Build and play
 
-Many thanks to Roger Coe and Chris Hogg for the artwork.
+Install GNU Make, Python 3.10 or later and Pillow. Run the following command from the repository root.
 
-Also Dave Moore and Pete Edwards for their tireless enthusiasm.
+```sh
+make c64
+```
 
-# Commodore 64 conversion
+This creates `build/c64/panic.prg` and a 35-track disk image, `build/c64/panic.d64`. The C64 build includes its own assembler and asset converter.
 
-Original BBC Micro game by Dave Footitt
-Commodore 64 conversion by Tor 'Looks Legit' Houghton
+With VICE installed, run `make run-c64` for PAL or `x64sc -ntsc -autostart build/c64/panic.prg` for NTSC. To play from the disk image, attach it to drive 8, enter `LOAD"*",8,1` and then `RUN`.
 
-Run `make c64` with Python 3.10+ and Pillow installed. See the [C64 build, controls and verification notes](c64/README.md) for the PRG, D64 and gameplay video.
+At the title screen, press **R** or fire to start, **S** for the story, **C** for credits or **D** to redefine the keys.
+
+| Action | Keyboard | Joystick in port 2 |
+| --- | --- | --- |
+| Walk | A / D | Left / right |
+| Climb | W / S | Up / down |
+| Fire | Space | Fire button |
+| Cycle items | Press and release I | Use I on the keyboard |
+
+**Using the rope.** Select the rope, face a hook point and fire. Once the hook catches, press up to grab the rope, move towards the hook and press up again to climb onto the ledge.
+
+## Verification
+
+`make test` passed in the local 6510 instruction harness. It checks all 50 screens, including the title and ending, along with sprite silhouettes, controls, puzzles, the final encounter and restart. It also checks that the program on the disk matches the standalone PRG.
+
+The assisted replay (`make replay`) visited 45 rooms and reached the congratulations screen with seven energy refills supplied by the test. **An unassisted win, VICE testing and real C64 testing remain open.**
+
+See the [C64 technical notes](c64/README.md) for the memory map, PAL and NTSC timing estimates, test coverage and instructions for recording gameplay with `make video`.
+
+## The original BBC Micro game
+
+Dave Footitt began work on *Mountain Panic* in 2008 and completed it in 2013. It was released on physical disk in a box with cover art. He later shared the source to preserve the game. In his original README, Dave wrote:
+
+> It was very much a labour of love but with time at such a premium it became a real struggle to finish.
+
+To build the BBC Micro version, set the paths to [BeebAsm](https://github.com/stardot/beebasm), [png2bbc](https://github.com/dave-f/png2bbc) and [pucrunch](https://github.com/dave-f/pucrunch) in the [Makefile](Makefile). Run `make bbc` to produce `panic.ssd` for a BBC Micro emulator.
+
+Many thanks to Roger Coe and Chris Hogg for the artwork, and to Dave Moore and Pete Edwards for their tireless enthusiasm. The [original loader](RES/LOADER) contains the full credits and acknowledgements.
