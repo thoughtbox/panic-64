@@ -19,6 +19,7 @@ The conversion builds on Dave Footitt’s original 6502 code. It reads the room 
 
 - **Graphics.** The VIC-II version uses all 16 colours across the title and rooms. Blue and cyan shade the ice, amber picks out the tent, and the caves, catacombs and abyss each have their own stone colours. Layered hardware sprites add detail to the explorer’s goggles and gloves.
 - **Display.** The full 128 × 192 logical playfield fits beside a new panel for energy, the selected item, Elder Signs and room number. The bottom line displays locations and pickup messages.
+- **Music.** The [original SID soundtrack](#sid-music) features *Whiteout* on the title screen and *Undertow* during gameplay.
 - **Controls.** The C64 version supports six configurable keys and a joystick in port 2.
 
 ## SID music
