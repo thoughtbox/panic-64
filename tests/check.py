@@ -293,3 +293,87 @@ def feedback():
 
 
 feedback()
+
+
+def title_music():
+    m = Machine()
+    data = (root / "whiteout.sid").read_bytes()
+    assert data[:8] == b"PSID\0\2\0|"
+    for offset, label in [(8, "musicInit"), (10, "musicInit"), (12, "musicPlay")]:
+        assert int.from_bytes(data[offset:offset+2], "big") == sym[label]
+    assert data[124:] == m.m[sym["musicInit"]:sym["musicEnd"]]
+    m.call("musicInit")
+    costs = []
+    for frame in range(2048):
+        before = m.cycles
+        m.call("musicPlay")
+        costs.append(m.cycles - before)
+        assert m.sp == 255
+        if frame % 8 == 0:
+            for i, line in enumerate(("bassLine", "iceLine", "leadLine")):
+                note = m.m[sym[line] + frame // 8]
+                if note != 255:
+                    assert (m.m[0xd404 + 7*i] & 1) == bool(note)
+    assert m["musicStep"] == m["musicTick"] == m["musicPhase"] == 0
+    m.call("musicPlay")
+    assert m.m[0xd404] == 0x41
+    for key, stop in [(17, "startGame"), (13, "storyPage"), (20, "creditLoop"), (18, "nextKey")]:
+        m = Machine()
+        m.run("menu")
+        m.keys = [key]
+        m.run(stop)
+        assert not any(m.m[0xd404:0xd413:7])
+    print("Whiteout loop and handoff passed, mean/peak cycles", sum(costs)/len(costs), max(costs))
+
+
+title_music()
+
+
+def gameplay_music():
+    m = Machine()
+    data = (root / "undertow.sid").read_bytes()
+    assert data[124:] == m.m[sym["driftInit"]:sym["end"]]
+    assert int.from_bytes(data[12:14], "big") == sym["driftPlay"]
+    m.call("driftInit")
+    costs = []
+    for tick in range(144 * 17):
+        before = m.cycles
+        m.call("driftPlay")
+        costs.append(m.cycles - before)
+        assert m.sp == 255 and not any(m.m[0xD407:0xD40E])
+        if tick % 17 == 0:
+            for offset, line in [(0, "tide"), (14, "beacon")]:
+                note = m.m[sym[line] + tick // 17]
+                if note != 255:
+                    assert (m.m[0xD404 + offset] & 1) == bool(note)
+    assert m["driftTick"] == m["driftStep"] == 0
+    print("Undertow loop passed, mean/peak cycles", sum(costs)/len(costs), max(costs))
+
+    m.start()
+    m.frame()
+    assert m["driftTick"] == 1 and m.m[0xD404] == 0x11
+    # Overlap the first bell and the next bass onset with three BBC cues.
+    for _ in range(66):
+        m.call("driftPlay")
+    for i, cue in enumerate(("soundEerie", "walkSound1", "pickupSound")):
+        addr = sym["notereq"] + 2*i
+        m.m[addr:addr+2] = sym[cue].to_bytes(2, "little")
+    m.call("sound")
+    assert list(m.m[0xD404:0xD413:7]) == [17, 129, 33]
+    for frame in range(87):
+        for i, duration in enumerate((48, 2, 8)):
+            assert m.m[sym["cueLength"] + 2*i] == max(0, duration - frame)
+        before = m.m[0xD400:0xD415]
+        m.call("driftPlay")
+        for i, duration in enumerate((48, 2, 8)):
+            if frame < duration:
+                assert before[7*i:7*i+7] == m.m[0xD400+7*i:0xD407+7*i]
+        m.call("sound")
+        if frame + 67 == 6 * 17:
+            assert m.m[0xD412] == 0x41
+    # Bass onset on step 6 was stolen. Step 9 is its next attack.
+    assert m.m[0xD404:0xD406] == bytes([0x11, 0x67])
+    print("Simultaneous cues, protected voices and musical re-entry passed")
+
+
+gameplay_music()

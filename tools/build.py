@@ -3,6 +3,9 @@
 from pathlib import Path
 import json
 import assets
+import whiteout
+import undertow
+from psid import psid
 from asm import assemble
 from port import game
 from disk import disk
@@ -36,7 +39,12 @@ src += "ORG $3000\n"
 block("mountain", assets.mountain())
 src += "ORG $4800\n"
 block("spriteData", assets.sprites())
-src += ".spritesEnd\nORG $6000\n"
+src += ".spritesEnd\nORG $5b80\n" + Path("c64/whiteout.asm").read_text()
+tracks, pitches = whiteout.score()
+pointers("pitch", pitches)
+for label, track in zip(("bassLine", "iceLine", "leadLine"), tracks):
+    block(label, track)
+src += ".musicEnd\nORG $6000\n"
 block("loading", loading)
 src += "ORG $8000\n"
 block("art", b"".join(assets.tile(i // 2, i % 2) for i in range(41)))
@@ -61,6 +69,11 @@ for s in strings:
     data.append(255)
 block("messages", data)
 pointers("strings", addresses)
+src += Path("c64/undertow.asm").read_text()
+(low, high), pitches = undertow.score()
+pointers("driftPitch", pitches)
+block("tide", low)
+block("beacon", high)
 src += ".end\n"
 (out / "linked.asm").write_text("; Original BBC Micro game by Dave Footitt\n" + src)
 mem, s = assemble(src, blobs)
@@ -68,7 +81,8 @@ assert (
     s["boot"] == 2061
     and s["zpEnd"] <= 256
     and s["codeEnd"] <= 0x2A00
-    and s["spritesEnd"] <= 0x6000
+    and s["spritesEnd"] <= s["musicInit"]
+    and s["musicEnd"] <= 0x6000
     and s["end"] <= 0xA000
 )
 assert s["screenTable"] - s["mapData"] == 400
@@ -84,3 +98,5 @@ print(
     {k: hex(s[k]) for k in ["zpEnd", "boot", "codeEnd", "spritesEnd", "end"]},
 )
 (out / "panic.d64").write_bytes(disk(prg))
+(out / "whiteout.sid").write_bytes(psid(mem, s["musicInit"], s["musicPlay"], s["musicEnd"], b"Whiteout"))
+(out / "undertow.sid").write_bytes(psid(mem, s["driftInit"], s["driftPlay"], s["end"], b"Undertow"))

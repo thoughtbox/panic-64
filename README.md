@@ -11,7 +11,7 @@ Antarctica, 1931. You wake at Base Camp to find your companions missing. A scrap
 
 [Download the opening route (MP4)](docs/gameplay.mp4?raw=true) (49 seconds, silent) · [Compare the first C64 graphics with the revised palette](docs/comparison.png)
 
-The clip follows the explorer from Base Camp to the first rope pickup and the cave entrance. The PAL test harness reconstructs the picture from the running program’s bitmap, colour and sprite memory. The game has SID sound effects, which the recording omits.
+The clip follows the explorer from Base Camp to the first rope pickup and the cave entrance. The PAL test harness reconstructs the picture from the running program’s bitmap, colour and sprite memory. The silent recording omits the [SID music](#sid-music) and sound effects.
 
 ## What changed for the C64
 
@@ -19,7 +19,13 @@ The conversion builds on Dave Footitt’s original 6502 code. It reads the room 
 
 - **Graphics.** The VIC-II version uses all 16 colours across the title and rooms. Blue and cyan shade the ice, amber picks out the tent, and the caves, catacombs and abyss each have their own stone colours. Layered hardware sprites add detail to the explorer’s goggles and gloves.
 - **Display.** The full 128 × 192 logical playfield fits beside a new panel for energy, the selected item, Elder Signs and room number. The bottom line displays locations and pickup messages.
-- **Sound and controls.** Three SID voices play cues from the original game. The C64 version supports six configurable keys and a joystick in port 2.
+- **Controls.** The C64 version supports six configurable keys and a joystick in port 2.
+
+## SID music
+
+Two original tracks accompany the C64 conversion. On the title screen, *Whiteout* builds from a low double pulse into a three-voice arrangement with a wavering melody. At Base Camp, *Undertow* takes over with a slower 6/8 rhythm, triangle bass and a bell-like pulse melody.
+
+During play, one SID voice stays free for footsteps. Rope, damage and pickup sounds briefly interrupt the bass or melody. Each part returns on its next note.
 
 ## Build and play
 
@@ -29,7 +35,7 @@ Install GNU Make, Python 3.10 or later and Pillow. Run the following command fro
 make c64
 ```
 
-This creates `build/c64/panic.prg` and a 35-track disk image, `build/c64/panic.d64`. The C64 build includes its own assembler and asset converter.
+This creates `build/c64/panic.prg` and a 35-track disk image, `build/c64/panic.d64`. The build also exports both tracks as `build/c64/whiteout.sid` and `build/c64/undertow.sid`. The C64 build includes its own assembler and asset converter.
 
 With VICE installed, run `make run-c64` for PAL or `x64sc -ntsc -autostart build/c64/panic.prg` for NTSC. To play from the disk image, attach it to drive 8, enter `LOAD"*",8,1` and then `RUN`.
 

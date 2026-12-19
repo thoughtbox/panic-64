@@ -267,7 +267,7 @@ LDY #2
 LDA (ptr),Y
 TAY
 LDA duration,Y
-STA length,X
+STA cueLength,X
 LDA waveform,Y
 STA wave,X
 LDY temp
@@ -286,9 +286,9 @@ ORA #1
 STA $d404,Y
 JMP next
 .decay
-LDA length,X
+LDA cueLength,X
 BEQ next
-DEC length,X
+DEC cueLength,X
 BNE next
 LDA wave,X
 STA $d404,Y
@@ -300,7 +300,6 @@ PLA
 TAX
 RTS
 .offsets EQUB 0,0,7,0,14
-.length SKIP 6
 .wave SKIP 6
 .duration EQUB 0,8,6,2,3,5,48
 .waveform EQUB 0,32,16,128,64,32,16

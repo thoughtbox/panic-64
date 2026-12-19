@@ -210,8 +210,10 @@ LDY #23
 JSR centre
 JSR show
 JSR released
+JSR musicInit
 .menu
 JSR sync
+JSR musicPlay
 JSR input
 LDA keyFlags
 AND #4
@@ -227,8 +229,10 @@ CMP #18
 BNE menu
 JMP define
 .launch
+JSR mute
 JMP startGame
 .credits
+JSR mute
 JSR clear
 LDX #0
 .creditLoop
@@ -246,6 +250,7 @@ JMP title
 .creditsList
 EQUB 0,1,51,3,37,5,41,7,42,9,43,11,44,12,45,13,46,15,49,18,50,19,9,2,47,23
 .story
+JSR mute
 LDA #52
 LDX #65
 JSR storyPage
@@ -282,6 +287,7 @@ AND #4
 BEQ promptWait
 JMP released
 .define
+JSR mute
 LDA #0
 STA menuIndex
 .nextKey
@@ -314,6 +320,7 @@ STA $d412
 RTS
 .startGame
 JSR released
+JSR driftInit
 JSR setupPlayer
 LDA #$a5
 STA random
@@ -356,6 +363,7 @@ EOR #255
 STA unused1
 JSR updateRope
 JSR updateHPAndSan
+JSR driftPlay
 JSR sound
 JSR actors
 JSR seals
@@ -363,6 +371,15 @@ JSR snow
 JSR hud
 LDA playerEnergy
 BNE gameLoop
+; Silence only the score during the game-over wait.
+LDA cueLength
+BNE keepLow
+STA sidControl
+.keepLow
+LDA cueLength+4
+BNE keepHigh
+STA sidControl+14
+.keepHigh
 ; Opaque banner so the game-over message survives bright cave tiles.
 LDA #0
 STA $d015

@@ -19,6 +19,8 @@ make video
 
 | File under `build/c64/` | Purpose |
 | --- | --- |
+| `undertow.sid` | Standalone PAL gameplay tune without sound effects |
+| `whiteout.sid` | Standalone PAL title tune for a PSID player |
 | `panic.prg` | Single load at $0801, BASIC SYS 2061 entry |
 | `panic.d64` | 35-track disk with a closed MOUNTAIN PANIC program |
 | `panic.vs`, `symbols.json` | VICE monitor labels and harness symbols |
@@ -45,13 +47,15 @@ White and dark blue are shared sprite colours. The player uses two adjacent spri
 | $0002–$00EE | Game state and scratch |
 | $0100–$01FF | Stack |
 | $0200–$02F6 | Collision and tile grids, rope and snow state |
-| $0801–$2920 | BASIC entry, code, game tables and room data |
+| $0801–$2942 | BASIC entry, code, game tables and room data |
 | $2A00–$2FEF | Title screen and colour attributes |
 | $3000–$417F | Outdoor background tiles |
 | $4400–$47FF | Screen colours and sprite pointers |
 | $4800–$5B7F | Sprite data in VIC bank 1 |
+| $5B80–$5FE3 | Whiteout player, pitch table and score |
 | $6000–$7FFF | Bitmap and startup image |
 | $8000–$9D96 | Art, lookup tables, font and messages |
+| $9D97–$9FBF | Undertow player, cue counters, pitch table and score |
 | $A000–$BFFF | Runtime backup of the loading screen under BASIC |
 | $D000–$DFFF | I/O, including colour RAM |
 | $FFFA–$FFFB | NMI vector |
@@ -68,10 +72,32 @@ Run `python3 tests/timing.py` after building to sample 50 ticks per scene. The f
 
 | Scene | Median | Peak |
 | --- | ---: | ---: |
-| Base Camp snow | 3,775 | 4,093 |
-| Room 11, two enemies | 2,220 | 3,364 |
-| Room 31, upper platform | 2,255 | 2,426 |
-| Room 45, moving boss | 2,014 | 2,962 |
-| Walk from room 2 into room 3 | 4,207 | 284,259 |
+| Base Camp snow | 3,824 | 4,141 |
+| Room 11, two enemies | 2,268 | 3,412 |
+| Room 31, upper platform | 2,303 | 2,474 |
+| Room 45, moving boss | 2,073 | 3,028 |
+| Walk from room 2 into room 3 | 4,256 | 284,073 |
 
 Before release, cold-boot both packages in VICE and on stock hardware, compare the BBC reference and C64 side by side, check keyboard and joystick combinations, check display stability on PAL and NTSC and listen on 6581 and 8580. Complete a normal playthrough without test assistance. Confirm redistribution rights before publication.
+
+## Whiteout
+
+The original C64 title cue uses two moving pulse waves and a triangle lead with vibrato. Edit the sixteen bars in `tools/whiteout.py`. The game and standalone PSID share the player in `c64/whiteout.asm`. The menu calls it after raster sync and mutes all three voices on exit. The gameplay score starts on entry to Base Camp. NTSC uses the game's frame skip and PAL pitches.
+
+One loop takes 2,048 calls, about 40.86 seconds on PAL. With optional sidplayfp 2.12.0, run `sidplayfp -t43 build/c64/whiteout.sid` or add `-mof -wpreview.wav` before the filename for a 6581 render. Use `-mnf` for 8580. Both models produced unclipped audio in reSIDfp. Hardware listening remains open.
+
+| Scene | Standard | Subsystem | Bytes | Mean cycles | Peak cycles | Gross frame cycles | Gross margin | Method |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Title | PAL | Music only | 1,124 | 124.36 | 189 | 19,656 | 19,467 | Instruction harness estimate over one loop, excluding caller JSR, video stalls and other menu work |
+
+## Undertow
+
+The gameplay score in `tools/undertow.py` spans 24 bars of 6/8. At 17 ticks per eighth note the 2,448-tick loop lasts 48.84 seconds on PAL. The foreground player in `c64/undertow.asm` advances before the effects routine. Room draws pause the score along with the game loop. NTSC uses the same pitch table and frame skip as Whiteout.
+
+Voice 1 carries the triangle bass and yields to rope, collision and eerie cues. Voice 2 stays free for footsteps. Voice 3 carries the pulse melody and yields to pickups. Each interrupted part waits for its next written attack after the effect ends. The game-over wait stops the music while outstanding cues finish.
+
+Run `sidplayfp -t52 build/c64/undertow.sid` for the isolated score. Both 6581 and 8580 reSIDfp renders produced audio without clipping. The harness checks simultaneous requests and re-entry. Listening to the combined mix on hardware remains open.
+
+| Scene | Standard | Subsystem | Bytes | Mean cycles | Peak cycles | Gross frame cycles | Gross margin | Method |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Gameplay | PAL | Music only | 553 | 43.89 | 135 | 19,656 | 19,521 | Instruction harness estimate over one loop without effects, excluding caller JSR, game logic and video stalls |
